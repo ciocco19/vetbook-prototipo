@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {Callout, Closing, FileButton, FileCard, Header, Link, NavLink, Route, Routes, useLocation} from '@instinct/files';
+import {Callout, Closing, FileButton, FileCard, Header, Link, NavLink, Route, Routes, useLocation} from './ui';
 import motif from './motif.png';
 
 const species = ['Todas','Cães','Gatos'] as const;

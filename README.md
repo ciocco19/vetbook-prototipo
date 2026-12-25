@@ -14,10 +14,26 @@ Protótipo navegável de um app de referência em medicina veterinária (cães e
 - Fluxograma clicável de exemplo
 - Duas simulações de calculadora (taxa de infusão e déficit de desidratação) com exemplos fechados — não aceitam valores livres nem geram prescrições
 
+## Como rodar
+
+Precisa de Node 20 ou mais novo.
+
+```bash
+npm install
+npm run dev      # abre em http://localhost:5173
+npm run build    # gera a versão estática em dist/
+npm run preview  # serve o build localmente
+```
+
+O build é estático e usa caminhos relativos e rotas com `#`, então a pasta `dist/` pode ser publicada em qualquer hospedagem de arquivos (Vercel, GitHub Pages etc.) sem configuração de servidor.
+
 ## Estrutura
 
+- `index.html` — página de entrada
+- `src/main.tsx` — inicialização e roteador
 - `src/App.tsx` — aplicação (React + TypeScript, rotas e telas)
-- `src/style.css` — estilos
+- `src/ui.tsx` e `src/ui.css` — componentes de base (cartão, cabeçalho, botão, aviso)
+- `src/style.css` — estilos das telas
 - `src/motif.png` — arte do cabeçalho
 
 ## Próximos passos (fora deste protótipo)
