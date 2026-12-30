@@ -2,14 +2,23 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import {HashRouter} from 'react-router-dom';
 import {App} from './App';
+import {erros} from './conteudo';
 import './ui.css';
 import './style.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <HashRouter>
-      <App />
-    </HashRouter>
+    {erros.length ? (
+      <main className="file-card">
+        <h1>Erro no arquivo de conteúdo</h1>
+        <p>Corrija <code>src/conteudo/catalogo.json</code>:</p>
+        <ul>{erros.map(erro => <li key={erro}>{erro}</li>)}</ul>
+      </main>
+    ) : (
+      <HashRouter>
+        <App />
+      </HashRouter>
+    )}
   </StrictMode>
 );
 

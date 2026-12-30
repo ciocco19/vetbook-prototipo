@@ -1,33 +1,26 @@
 import React, {useEffect, useState} from 'react';
 import {Callout, Closing, FileButton, FileCard, Header, Link, NavLink, Route, Routes, useLocation} from './ui';
 import motif from './motif.png';
+import {catalogo} from './conteudo';
 import {isNumberMap, isStringList, isTextMap, useStored} from './storage';
 
 const species = ['Todas','Cães','Gatos'] as const;
 type Species = typeof species[number];
-const topics = [
- {id:'triagem', title:'Triagem de cães', species:'Cães', area:'Emergência', tags:'avaliação inicial'},
- {id:'hidratacao', title:'Hidratação de gatos', species:'Gatos', area:'Fluidoterapia', tags:'fluidos manutenção hidratação'},
- {id:'monitoramento', title:'Monitoramento na fluidoterapia', species:'Todas', area:'Fluidoterapia', tags:'hidratação avaliação'},
- {id:'preoperatorio', title:'Organização pré-operatória', species:'Todas', area:'Cirurgia', tags:'anestesia checklist'}
-] as const;
-const sections = [
- {title:'Visão geral',text:'Este espaço apresenta o objetivo e o escopo do guia. O texto é fictício e não descreve uma conduta.'},
- {title:'Avaliação',text:'Neste exemplo, os campos de avaliação aparecem agrupados em uma seção que pode ser aberta durante a leitura.'},
- {title:'Acompanhamento',text:'O acompanhamento ganharia um bloco próprio, com links para outros guias e ferramentas.'},
- {title:'Autoria e referências',text:'Em uma versão clínica, entram a fonte, a versão e a revisão veterinária. Nenhum conteúdo clínico foi publicado neste exemplo.'}
-];
+// O conteúdo (guias, áreas e bulário) vem de src/conteudo/catalogo.json.
+const topics = catalogo.guias.map(g=>({id:g.id,title:g.titulo,species:g.especie,area:g.area,tags:g.termos,drug:g.bulaRelacionada,sections:g.secoes.map(x=>({title:x.titulo,text:x.texto}))}));
+type Topic = typeof topics[number];
+const drugs = catalogo.bulario;
 const calcs=[{id:'volume', title:'Taxa de infusão', desc:'Demonstração de volume e tempo'}, {id:'deficit',title:'Déficit de desidratação',desc:'Demonstração com um caso fictício'}] as const;
 const searchIndex = [
  ...topics.map(x=>({title:x.title,type:'Guia',terms:x.tags, to:'/guia/'+x.id,species:x.species})),
  ...calcs.map(x=>({title:x.title,type:'Calculadora',terms:x.desc+' fluidoterapia',to:'/calcular/'+x.id,species:'Todas'})),
- {title:'Composto fictício A',type:'Bula ilustrativa',terms:'bulário medicamento',to:'/bula',species:'Todas'},
+ ...drugs.map(d=>({title:d.titulo,type:'Bula ilustrativa',terms:'bulário medicamento '+d.resumo,to:'/bula/'+d.id,species:'Todas'})),
  {title:'Fluxograma de navegação',type:'Fluxograma fictício',terms:'triagem fluxo decisão',to:'/fluxo',species:'Todas'}
 ];
 const canon=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
 const match=(s:string,q:string)=>canon(q.trim()).split(/\s+/).every(word=>canon(s).includes(word));
 const okSpecies=(a:string,b:Species)=>b==='Todas'||a==='Todas'||a===b;
-const areas=['Emergência','Fluidoterapia','Cirurgia'];
+const areas=catalogo.areas;
 const areaPath=(area:string)=>'/categoria/'+String(areas.indexOf(area));
 const intro='Explore a navegação de um app veterinário para cães e gatos.';
 
@@ -42,7 +35,7 @@ function Field({label,value,set,placeholder}:{label:string,value:string,set:(v:s
  return <label className="vet-field"><span>{label}</span><input type="search" value={value} onChange={e=>set(e.target.value)} placeholder={placeholder} autoComplete="off"/></label>;
 }
 function Back({to,label}:{to:string,label:string}){return <Link className="vet-back" to={to}>← {label}</Link>}
-function TopicEntries({items}:{items:readonly typeof topics[number][]}){return <div className="vet-list">{items.map(x=><Entry key={x.id} to={'/guia/'+x.id} title={x.title} meta={x.species==='Todas'?'Cães e gatos':x.species}/>)}</div>}
+function TopicEntries({items}:{items:readonly Topic[]}){return <div className="vet-list">{items.map(x=><Entry key={x.id} to={'/guia/'+x.id} title={x.title} meta={x.species==='Todas'?'Cães e gatos':x.species}/>)}</div>}
 function Filter({value,set}:{value:Species,set:(s:Species)=>void}){return <div className="vet-chips" role="group" aria-label="Espécie">{species.map(x=><FileButton key={x} variant="secondary" pill selected={value===x} aria-pressed={value===x} onClick={()=>set(x)}>{x}</FileButton>)}</div>}
 function Home({filter,set,recent}:{filter:Species,set:(s:Species)=>void,recent:string[]}){
  const seen=recent.map(id=>topics.find(t=>t.id===id)).filter(x=>x!==undefined).filter(x=>okSpecies(x.species,filter));
@@ -71,15 +64,16 @@ function Marked({text,q}:{text:string,q:string}){
  const name=canon(text), target=canon(q.trim());const at=name.indexOf(target);
  return at<0?<>{text}</>:<>{text.slice(0,at)}<mark>{text.slice(at,at+target.length)}</mark>{text.slice(at+target.length)}</>;
 }
-function Guide({item, fav, toggle, note, save, rate, rating, visit}:{item:typeof topics[number], fav:boolean,toggle:()=>void,note:string,save:(s:string)=>void,rate:(n:number)=>void,rating:number,visit:(id:string)=>void}){
+function Guide({item, fav, toggle, note, save, rate, rating, visit}:{item:Topic, fav:boolean,toggle:()=>void,note:string,save:(s:string)=>void,rate:(n:number)=>void,rating:number,visit:(id:string)=>void}){
  const [q,set]=useState(''); const [draft,setDraft]=useState(note);
  useEffect(()=>visit(item.id),[item.id]);
- const shown=sections.filter(s=>!q.trim()||canon(s.text+' '+s.title).includes(canon(q.trim())));
+ const drug=drugs.find(d=>d.id===item.drug);
+ const shown=item.sections.filter(s=>!q.trim()||canon(s.text+' '+s.title).includes(canon(q.trim())));
  return <section><Back to={areaPath(item.area)} label={item.area}/><p className="vet-kicker">GUIA ILUSTRATIVO · {item.species==='Todas'?'CÃES E GATOS':item.species.toLocaleUpperCase('pt-BR')}</p><h2>{item.title}</h2>
  <div className="vet-chips"><FileButton pill variant="secondary" selected={fav} aria-pressed={fav} onClick={toggle}>{fav?'★ Favoritado':'☆ Favoritar'}</FileButton></div>
  <Field label="Buscar no guia" value={q} set={set} placeholder="Ex.: avaliação"/>
  <div key={q.trim()} className="vet-accordion">{shown.map((s,i)=><details key={s.title} open={Boolean(q.trim())||i===0}><summary><Marked text={s.title} q={q}/></summary><p><Marked text={s.text} q={q}/></p></details>)}{!shown.length&&<p role="status">Nenhum trecho encontrado.</p>}</div>
- <p className="vet-reference">Exemplo de vínculo: Composto fictício A <Link className="vet-badge" to="/bula" aria-label="Abrir bula fictícia do Composto A">BULA</Link></p>
+ {drug&&<p className="vet-reference">Exemplo de vínculo: {drug.titulo} <Link className="vet-badge" to={'/bula/'+drug.id} aria-label={'Abrir bula fictícia: '+drug.titulo}>BULA</Link></p>}
  <div className="vet-list"><Entry to="/calculadoras" icon="calc" title="Ver calculadoras"/><Entry to="/fluxo" icon="flow" title="Abrir fluxograma de exemplo"/></div>
  <div className="vet-rating" role="group" aria-label="Avaliação de demonstração"><span>Avaliar guia</span>{[1,2,3,4,5].map(n=><button className="vet-star" key={n} type="button" aria-label={`${n} ${n===1?'estrela':'estrelas'}`} aria-pressed={rating===n} onClick={()=>rate(n)}>{n<=rating?'★':'☆'}</button>)}</div>
  <label className="vet-field"><span>Nota de teste</span><textarea value={draft} onChange={e=>setDraft(e.target.value)} maxLength={240} placeholder="Não insira dados de pacientes."/></label><FileButton variant="secondary" onClick={()=>save(draft.trim())}>{draft.trim()?'Guardar neste aparelho':'Limpar nota'}</FileButton>{note&&note===draft.trim()&&<p role="status" className="vet-muted">Nota guardada neste aparelho.</p>}</section>;
@@ -96,10 +90,10 @@ function Calc({id}:{id:string}){
  {pick===null?<p className="vet-muted" role="status">Selecione um exemplo para visualizar o resultado simulado.</p>:<div className="vet-result" aria-live="polite"><p>{v?'Volume':'Peso'}: {samples[pick].a} · {v?'Tempo':'Percentual fictício'}: {samples[pick].b}</p><strong>{samples[pick].n} {v?'mL/h':'mL'}</strong><small>Resultado fictício, sem orientação clínica.</small></div>}
  <details className="vet-category"><summary>Como esta tela foi simulada</summary><p>{v?'No exemplo, a divisão do volume pelo tempo mostra onde apareceria a taxa.':'No exemplo, a multiplicação de peso, percentual e fator 10 mostra onde apareceria o volume.'} Sem estimativa clínica, ajuste ou recomendação.</p></details></section>;
 }
-function Bulario(){const [q,set]=useState('');return <section><Back to="/mais" label="Mais"/><h2>Bulário de exemplo</h2><Field label="Buscar no bulário fictício" value={q} set={set}/><div className="vet-list">{match('Composto fictício A',q)?<Entry to="/bula" title="Composto fictício A" meta="Monografia de demonstração"/>:<p role="status">Nenhum item de demonstração encontrado.</p>}</div></section>}
-function Bula(){return <section><Back to="/bulario" label="Bulário"/><p className="vet-kicker">MONOGRAFIA ILUSTRATIVA</p><h2>Composto fictício A</h2><Callout title="Exemplo de interface" tone="warning">Este composto não é um medicamento real. A tela não inclui indicação ou dose.</Callout><div className="vet-accordion">{['Identificação','Apresentações','Espécies e cuidados'].map((s,i)=><details key={s} open={i===0}><summary>{s}</summary><p>Espaço reservado para conteúdo veterinário revisado.</p></details>)}</div></section>}
+function Bulario(){const [q,set]=useState('');const rows=drugs.filter(d=>match(d.titulo+' '+d.resumo,q));return <section><Back to="/mais" label="Mais"/><h2>Bulário de exemplo</h2><Field label="Buscar no bulário fictício" value={q} set={set}/><div className="vet-list">{rows.length?rows.map(d=><Entry key={d.id} to={'/bula/'+d.id} title={d.titulo} meta={d.resumo}/>):<p role="status">Nenhum item de demonstração encontrado.</p>}</div></section>}
+function Bula({item}:{item:typeof drugs[number]}){return <section><Back to="/bulario" label="Bulário"/><p className="vet-kicker">MONOGRAFIA ILUSTRATIVA</p><h2>{item.titulo}</h2><Callout title="Exemplo de interface" tone="warning">Este composto não é um medicamento real. A tela não inclui indicação ou dose.</Callout><div className="vet-accordion">{item.secoes.map((x,i)=><details key={x.titulo} open={i===0}><summary>{x.titulo}</summary><p>{x.texto}</p></details>)}</div></section>}
 function Flow(){const [step,set]=useState(0);const [info,show]=useState(false);return <section><Back to="/mais" label="Mais"/><h2>Fluxograma de exemplo</h2><p>Percurso fictício para testar os nós, sem decisões clínicas.</p><div className="vet-chips"><FileButton variant="secondary" selected={!info} aria-pressed={!info} onClick={()=>show(false)}>Fluxograma</FileButton><FileButton variant="secondary" selected={info} aria-pressed={info} onClick={()=>show(true)}>Informações</FileButton></div>{info?<p>Abra uma etapa para ver a próxima. Use Reiniciar para voltar ao começo.</p>:<div className="vet-steps"><FileButton variant={step===0?'primary':'secondary'} onClick={()=>set(1)}>1. Abrir exemplo</FileButton>{step>=1&&<><span aria-hidden="true">↓</span><FileButton variant={step===1?'primary':'secondary'} onClick={()=>set(2)}>2. Ver opções</FileButton></>}{step>=2&&<><span aria-hidden="true">↓</span><div className="vet-chips"><FileButton variant="secondary" onClick={()=>set(3)}>Caminho A</FileButton><FileButton variant="secondary" onClick={()=>set(4)}>Caminho B</FileButton></div></>}{step>=3&&<p role="status">Você concluiu o caminho {step===3?'A':'B'}.</p>}{step>0&&<FileButton variant="ghost" onClick={()=>set(0)}>Reiniciar</FileButton>}</div>}</section>}
-function Future(){return <section><Back to="/mais" label="Mais"/><h2>Próximas etapas</h2><div className="vet-accordion"><details open><summary>Prescrição digital</summary><p>Planejada para fase futura, com validação legal e clínica. Este protótipo não cria prescrições nem registra pacientes.</p></details><details><summary>IA e interações medicamentosas</summary><p>Não disponíveis. O protótipo não gera orientação nem consulta bases de medicamentos.</p></details><details><summary>Aplicativo instalável</summary><p>Esta versão web pode ser instalada na tela inicial e abre sem internet depois da primeira visita. O aplicativo nativo, a base local versionada e a sincronização entre aparelhos não estão implementados.</p></details></div></section>}
+function Future(){return <section><Back to="/mais" label="Mais"/><h2>Próximas etapas</h2><div className="vet-accordion"><details open><summary>Prescrição digital</summary><p>Planejada para fase futura, com validação legal e clínica. Este protótipo não cria prescrições nem registra pacientes.</p></details><details><summary>IA e interações medicamentosas</summary><p>Não disponíveis. O protótipo não gera orientação nem consulta bases de medicamentos.</p></details><details><summary>Aplicativo instalável</summary><p>Esta versão web pode ser instalada na tela inicial e abre sem internet depois da primeira visita. O conteúdo vem de uma base local versionada (v{catalogo.versao}). O aplicativo nativo e a sincronização entre aparelhos não estão implementados.</p></details></div></section>}
 export function App(){
  const [filter,setFilter]=useState<Species>('Todas'); const [favs,setFavs]=useStored<string[]>('favoritos',[],isStringList);const [recent,setRecent]=useStored<string[]>('recentes',[],isStringList);const [ratings,setRatings]=useStored<Record<string,number>>('avaliacoes',{},isNumberMap);const [notes,setNotes]=useStored<Record<string,string>>('notas',{},isTextMap);
  const hasData=favs.length>0||recent.length>0||Object.keys(ratings).length>0||Object.values(notes).some(Boolean);const clear=()=>{setFavs([]);setRecent([]);setRatings({});setNotes({});};
@@ -107,9 +101,9 @@ export function App(){
  useEffect(()=>{if(lastPath.current!==location.pathname){lastPath.current=location.pathname;content.current?.scrollTo(0,0);content.current?.focus({preventScroll:true});}},[location.pathname]);
  return <FileCard width="fluid" lang="pt-BR"><Header title="VetBook" fact="Protótipo navegável · v0.2" intro={intro}/><div className="vet-shell"><p className="vet-notice">DEMONSTRAÇÃO <span>·</span> Conteúdo fictício. Não use em atendimento.</p>
  <div className="vet-view" ref={content} tabIndex={-1}><Routes>
- <Route path="/" element={<Home filter={filter} set={setFilter} recent={recent}/>}/><Route path="/mais" element={<Hub/>}/><Route path="/buscar" element={<Search/>}/><Route path="/calculadoras" element={<Calculators/>}/>{["0","1","2","caes","gatos"].map(id=><Route key={id} path={"/categoria/"+id} element={<Category key={id} id={id}/>}/>)}{calcs.map(c=><Route key={c.id} path={"/calcular/"+c.id} element={<Calc key={c.id} id={c.id}/>}/>)}<Route path="/bulario" element={<Bulario/>}/><Route path="/bula" element={<Bula/>}/><Route path="/fluxo" element={<Flow/>}/><Route path="/futuro" element={<Future/>}/><Route path="/salvos" element={<Saved favs={favs} notes={notes} hasData={hasData} clear={clear}/>}/>
+ <Route path="/" element={<Home filter={filter} set={setFilter} recent={recent}/>}/><Route path="/mais" element={<Hub/>}/><Route path="/buscar" element={<Search/>}/><Route path="/calculadoras" element={<Calculators/>}/>{[...areas.map((_,i)=>String(i)),"caes","gatos"].map(id=><Route key={id} path={"/categoria/"+id} element={<Category key={id} id={id}/>}/>)}{calcs.map(c=><Route key={c.id} path={"/calcular/"+c.id} element={<Calc key={c.id} id={c.id}/>}/>)}<Route path="/bulario" element={<Bulario/>}/>{drugs.map(d=><Route key={d.id} path={'/bula/'+d.id} element={<Bula key={d.id} item={d}/>}/>)}<Route path="/fluxo" element={<Flow/>}/><Route path="/futuro" element={<Future/>}/><Route path="/salvos" element={<Saved favs={favs} notes={notes} hasData={hasData} clear={clear}/>}/>
  {topics.map(x=><Route key={x.id} path={'/guia/'+x.id} element={<Guide key={x.id} item={x} fav={favs.includes(x.id)} toggle={()=>setFavs(old=>old.includes(x.id)?old.filter(i=>i!==x.id):[...old,x.id])} note={notes[x.id]||''} save={note=>setNotes(old=>({...old,[x.id]:note}))} rate={n=>setRatings(old=>({...old,[x.id]:n}))} rating={ratings[x.id]||0} visit={id=>setRecent(old=>[id,...old.filter(x=>x!==id)].slice(0,3))}/>}/>)}
  <Route path="*" element={<p>Tela não encontrada. <Link to="/">Voltar ao início</Link></p>}/></Routes></div>
  <nav className="vet-nav" aria-label="Navegação do protótipo"><div>{[{to:'/',icon:'home',label:'Início'},{to:'/calculadoras',icon:'calc',label:'Calculadoras'},{to:'/mais',icon:'grid',label:'Mais'}].map(x=><NavLink key={x.to} end to={x.to}><Glyph id={x.icon}/><span>{x.label}</span></NavLink>)}</div><NavLink className="vet-fab" to="/buscar" aria-label="Busca"><Glyph id="search"/></NavLink></nav>
- </div><Closing>Versão web de demonstração. Sem conta ou emissão de receitas. Seus favoritos e notas ficam só neste aparelho.</Closing></FileCard>;
+ </div><Closing>Versão web de demonstração. Sem conta ou emissão de receitas. Seus favoritos e notas ficam só neste aparelho. Base de conteúdo v{catalogo.versao} ({catalogo.revisao.situacao}).</Closing></FileCard>;
 }

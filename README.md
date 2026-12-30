@@ -36,13 +36,26 @@ A instalação e o modo sem internet só funcionam no build servido por HTTPS (o
 - `src/main.tsx` — inicialização e roteador
 - `src/App.tsx` — aplicação (React + TypeScript, rotas e telas)
 - `src/ui.tsx` e `src/ui.css` — componentes de base (cartão, cabeçalho, botão, aviso)
+- `src/conteudo/catalogo.json` — base de conteúdo versionada (áreas, guias e bulário)
+- `src/conteudo/index.ts` — tipos e conferência do formato do catálogo
 - `src/storage.ts` — gravação de favoritos, notas, avaliações e recentes no `localStorage`
 - `public/` — manifesto de instalação, ícones e service worker (`sw.js`) do modo sem internet
 - `src/style.css` — estilos das telas
 - `src/motif.png` — arte do cabeçalho
 
+## Como editar o conteúdo
+
+Guias, áreas e bulário ficam em `src/conteudo/catalogo.json`, separados do código das telas.
+
+- Cada guia tem `id`, `titulo`, `especie` (`Todas`, `Cães` ou `Gatos`), `area` (uma das listadas em `areas`), `termos` de busca e suas `secoes` (`titulo` e `texto`). `bulaRelacionada` é opcional e aponta para o `id` de um item do bulário.
+- Cada item do bulário tem `id`, `titulo`, `resumo` e `secoes`.
+- Ao mudar o conteúdo, suba `versao` e `atualizadoEm`. `revisao` registra a situação e quem revisou; hoje está como fictício, sem revisor.
+- Se o arquivo tiver um erro de formato (id repetido, área inexistente, seção sem texto), o app abre uma tela listando o que corrigir em vez das telas normais.
+
+As calculadoras e o fluxograma continuam no código (`src/App.tsx`).
+
 ## Próximos passos (fora deste protótipo)
 
 - Revisão de fontes e unidades das fórmulas por veterinário(a)
 - Conteúdo clínico original, revisado
-- Base de conteúdo local versionada, sincronização entre aparelhos e app nativo
+- Sincronização entre aparelhos e app nativo
