@@ -1,0 +1,140 @@
+{
+  "versao": "0.1.0",
+  "atualizadoEm": "2026-12-30",
+  "revisao": {
+    "situacao": "fictício, sem revisão veterinária",
+    "revisor": null
+  },
+  "areas": [
+    "Emergência",
+    "Fluidoterapia",
+    "Cirurgia"
+  ],
+  "guias": [
+    {
+      "id": "triagem",
+      "titulo": "Triagem de cães",
+      "especie": "Cães",
+      "area": "Emergência",
+      "termos": "avaliação inicial",
+      "bulaRelacionada": "composto-a",
+      "secoes": [
+        {
+          "titulo": "Visão geral",
+          "texto": "Este espaço apresenta o objetivo e o escopo do guia. O texto é fictício e não descreve uma conduta."
+        },
+        {
+          "titulo": "Avaliação",
+          "texto": "Neste exemplo, os campos de avaliação aparecem agrupados em uma seção que pode ser aberta durante a leitura."
+        },
+        {
+          "titulo": "Acompanhamento",
+          "texto": "O acompanhamento ganharia um bloco próprio, com links para outros guias e ferramentas."
+        },
+        {
+          "titulo": "Autoria e referências",
+          "texto": "Em uma versão clínica, entram a fonte, a versão e a revisão veterinária. Nenhum conteúdo clínico foi publicado neste exemplo."
+        }
+      ]
+    },
+    {
+      "id": "hidratacao",
+      "titulo": "Hidratação de gatos",
+      "especie": "Gatos",
+      "area": "Fluidoterapia",
+      "termos": "fluidos manutenção hidratação",
+      "bulaRelacionada": "composto-a",
+      "secoes": [
+        {
+          "titulo": "Visão geral",
+          "texto": "Este espaço apresenta o objetivo e o escopo do guia. O texto é fictício e não descreve uma conduta."
+        },
+        {
+          "titulo": "Avaliação",
+          "texto": "Neste exemplo, os campos de avaliação aparecem agrupados em uma seção que pode ser aberta durante a leitura."
+        },
+        {
+          "titulo": "Acompanhamento",
+          "texto": "O acompanhamento ganharia um bloco próprio, com links para outros guias e ferramentas."
+        },
+        {
+          "titulo": "Autoria e referências",
+          "texto": "Em uma versão clínica, entram a fonte, a versão e a revisão veterinária. Nenhum conteúdo clínico foi publicado neste exemplo."
+        }
+      ]
+    },
+    {
+      "id": "monitoramento",
+      "titulo": "Monitoramento na fluidoterapia",
+      "especie": "Todas",
+      "area": "Fluidoterapia",
+      "termos": "hidratação avaliação",
+      "bulaRelacionada": "composto-a",
+      "secoes": [
+        {
+          "titulo": "Visão geral",
+          "texto": "Este espaço apresenta o objetivo e o escopo do guia. O texto é fictício e não descreve uma conduta."
+        },
+        {
+          "titulo": "Avaliação",
+          "texto": "Neste exemplo, os campos de avaliação aparecem agrupados em uma seção que pode ser aberta durante a leitura."
+        },
+        {
+          "titulo": "Acompanhamento",
+          "texto": "O acompanhamento ganharia um bloco próprio, com links para outros guias e ferramentas."
+        },
+        {
+          "titulo": "Autoria e referências",
+          "texto": "Em uma versão clínica, entram a fonte, a versão e a revisão veterinária. Nenhum conteúdo clínico foi publicado neste exemplo."
+        }
+      ]
+    },
+    {
+      "id": "preoperatorio",
+      "titulo": "Organização pré-operatória",
+      "especie": "Todas",
+      "area": "Cirurgia",
+      "termos": "anestesia checklist",
+      "bulaRelacionada": "composto-a",
+      "secoes": [
+        {
+          "titulo": "Visão geral",
+          "texto": "Este espaço apresenta o objetivo e o escopo do guia. O texto é fictício e não descreve uma conduta."
+        },
+        {
+          "titulo": "Avaliação",
+          "texto": "Neste exemplo, os campos de avaliação aparecem agrupados em uma seção que pode ser aberta durante a leitura."
+        },
+        {
+          "titulo": "Acompanhamento",
+          "texto": "O acompanhamento ganharia um bloco próprio, com links para outros guias e ferramentas."
+        },
+        {
+          "titulo": "Autoria e referências",
+          "texto": "Em uma versão clínica, entram a fonte, a versão e a revisão veterinária. Nenhum conteúdo clínico foi publicado neste exemplo."
+        }
+      ]
+    }
+  ],
+  "bulario": [
+    {
+      "id": "composto-a",
+      "titulo": "Composto fictício A",
+      "resumo": "Monografia de demonstração",
+      "secoes": [
+        {
+          "titulo": "Identificação",
+          "texto": "Espaço reservado para conteúdo veterinário revisado."
+        },
+        {
+          "titulo": "Apresentações",
+          "texto": "Espaço reservado para conteúdo veterinário revisado."
+        },
+        {
+          "titulo": "Espécies e cuidados",
+          "texto": "Espaço reservado para conteúdo veterinário revisado."
+        }
+      ]
+    }
+  ]
+}
